@@ -2,6 +2,7 @@ package documentos;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.util.function.Function;
 
 public abstract class Relatorio implements Impressao{
     private LocalDate dataGeracao;
@@ -41,7 +42,7 @@ public abstract class Relatorio implements Impressao{
     public String getTitulo(){
         return titulo;
     }
-    
+
     @Override 
     public boolean equals(Object obj){
         Relatorio relatorio = Relatorio.class.cast(obj);
