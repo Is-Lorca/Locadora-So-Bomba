@@ -4,12 +4,15 @@ import exceptions.TipoSeguroInvalidoException;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.LinkedList;
+
 import locacoes.Locacao;
 
 public class RelatorioLocacao extends Relatorio{
     private LocalDate periodoInicial;
     private LocalDate periodoFinal;
     private ArrayList<Locacao> locacoes;
+    private LinkedList<Locacao> locacao;
 
     public RelatorioLocacao(String dataGeracao, String periodoInicial, String periodoFinal, ArrayList<Locacao> locacoes){
         super(dataGeracao);
@@ -25,7 +28,16 @@ public class RelatorioLocacao extends Relatorio{
         this.setPeriodoFinal(periodoFinal);
         this.setLocacoes(locacoes);
     }
-    @Override 
+
+    public RelatorioLocacao(LocalDate now, String inicial, String finalData, LinkedList<Locacao> locacao) {
+        super(now);
+        this.setTitulo();
+        this.setPeriodoInicial(inicial);
+        this.setPeriodoFinal(finalData);
+        this.setLocacoesL(locacao);
+    }
+
+    @Override
     public void setTitulo(){
         super.setTitulo("Relatório Locação\n");
     }
@@ -41,6 +53,9 @@ public class RelatorioLocacao extends Relatorio{
     }
     public void setLocacoes(ArrayList<Locacao> locacoes){
         this.locacoes = locacoes;
+    }
+    public void setLocacoesL(LinkedList<Locacao> locacao){
+        this.locacao = locacao;
     }
 
     public String getPeriodoInicial(){

@@ -99,6 +99,9 @@ public class Locacao {
     public void setKmRetirada(){
         this.kmRetirada = carro.getQuilom();
     }
+    public void setKmRetirada(int km){
+        this.kmRetirada = km;
+    }
     public void setKmDevolucao(int kmDevo){
         this.kmDevolucao = kmDevo;
     }
@@ -210,6 +213,25 @@ public class Locacao {
             throw new CNHVencidaException(); // para aparecer: locacao negada
         }
     }
+    public double simularValorFinal(String dataDevolucaoReal, boolean abasteceu, String cidadeEntregue) {
+        double totalSimulado = getValorTotal();
+
+        DateTimeFormatter formata = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+        LocalDate dataDevolucao = LocalDate.parse(dataDevolucaoReal, formata);
+
+        if (dataDevolucao.isAfter(dataPrevista)) {
+            int dias = calcularDias(dataPrevista, dataDevolucao);
+            totalSimulado += carro.calcularDiaria(dias) * 0.12;
+        }
+        if (!abasteceu) {
+            totalSimulado += 100.00;
+        }
+        if (!carro.getCidadeAt().equalsIgnoreCase(cidadeEntregue.trim())) {
+            totalSimulado += 120.00;
+        }
+
+        return totalSimulado;
+    }
     public void finalizarLocacao(
         int kmDevolucao, boolean adAtraso, String dataDevolucaoReal, boolean abasteceu, String cidadeEntregue){
         if(adAtraso){
@@ -230,13 +252,16 @@ public class Locacao {
             double total = getValorTotal() + adicional;
             setValorTotal(total);
         }
-        String novoStatus = "Finalizado";
+        String novoStatus = "FINALIZADO";
         setStatus(novoStatus);
+        this.setKmDevolucao(kmDevolucao);
+        this.setDataDevolucao(dataDevolucaoReal);
+        this.setAdAtraso(adAtraso);
         carro.setQuilom(kmDevolucao);
         carro.alterarDisponibilidade();
     }
     public void cancelarLocacao(){
-        String novoStatus = "Cancelado";
+        String novoStatus = "CANCELADO";
         setStatus(novoStatus);
         carro.alterarDisponibilidade();
     }
@@ -245,7 +270,7 @@ public class Locacao {
         double tarifaDia = carro.calcularDiaria(dias);
         double precoSeguro = carro.calcularSeguro(getSeguro());
         double total = tarifaDia + precoSeguro;
-        if(cliente.getIdade() == 18 || cliente.getIdade() <= 25){
+        if(cliente.getIdade() >= 18 && cliente.getIdade() <= 25){
             total += 95.00;
         }
         else{

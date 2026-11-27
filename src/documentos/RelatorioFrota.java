@@ -3,24 +3,31 @@ package documentos;
 import carros.Carro;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.LinkedList;
 
 public class RelatorioFrota extends Relatorio{
     private ArrayList<Carro> carros;
+    private LinkedList<Carro> carro;
 
     public RelatorioFrota(String data, ArrayList<Carro> carros){
         super(data);
         this.setTitulo();
         this.setCarros(carros);
     }
-     public RelatorioFrota(LocalDate data, ArrayList<Carro> carros){
-        super(data);
+
+    public RelatorioFrota(LocalDate now, LinkedList<Carro> carros) {
+        super(now);
         this.setTitulo();
-        this.setCarros(carros);
+        this.setCarrosL(carros);
     }
+
 
     @Override 
     public void setTitulo(){
         super.setTitulo("Relatório Frota");
+    }
+    public void setCarrosL(LinkedList<Carro> carros){
+        this.carro = carros;
     }
     public void setCarros(ArrayList<Carro> carros){
         this.carros = carros;

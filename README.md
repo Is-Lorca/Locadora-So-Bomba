@@ -28,6 +28,17 @@ A aplicação foi desenvolvida utilizando Java e executada através de uma inter
 
 ---
 
+# 🚀 Atualização do Sistema (Versão 2.0 - Banco de Dados & GUI)
+
+Originalmente desenvolvido com interface em terminal e persistência local em arquivos JSON, o sistema foi atualizado para uma arquitetura robusta em camadas, mantendo a retrocompatibilidade com os menus de console e adicionando:
+
+1. **Persistência Relacional (MariaDB / MySQL):** Substituição dos arquivos JSON por um banco de dados relacional com integridade referencial (`FOREIGN KEY`, `CASCADE`, `RESTRICT`) e controle transacional.
+2. **Padrão DAO (Data Access Object):** Centralização de todas as operações SQL (`INSERT`, `SELECT`, `UPDATE`, `DELETE`) nos pacotes `DAO` e `conexaoBD`, garantindo desacoplamento total entre interface e banco de dados.
+3. **Interface Gráfica do Usuário (Java Swing):** Implementação de janelas desktop (`JFrame` e `JInternalFrame`) com navegação dinâmica via `CardLayout`, layouts responsivos com `MigLayout`, máscaras de entrada (`MaskFormatter`) e tabelas visuais (`JTable`).
+4. **Polimorfismo e Fechamento Dinâmico:** Cálculo automático de diárias, seguros, taxa de jovem condutor, multas de atraso, combustível e devolução em outra cidade diretamente nas regras de negócio (`Model`), com exibição de resumo do contrato e emissão de PDF ao encerrar a locação.
+
+---
+
 # 🏗️ Arquitetura do Sistema
 
 O projeto foi estruturado utilizando separação por responsabilidades, dividindo as classes em diferentes pacotes.
@@ -48,6 +59,18 @@ src/
 │   ├── Cliente.java
 │   └── Cnh.java
 │
+├── conexãoBD
+│   └── GestorDeConexao.java
+│
+├── DAO
+│   ├── DAO.java
+│   ├── DAOCarro.java
+│   ├── DAOCliente.java
+│   ├── DAOContrato.java
+│   ├── DAOFuncionario.java
+│   ├── DAOLocacao.java
+│   └── DAOMarca.java
+│
 ├── documentos/
 │   ├── Contrato.java
 │   ├── Impressao.java
@@ -58,8 +81,12 @@ src/
 │
 ├── exceptions/
 │   ├── CNHVencidaException.java
+│   ├── ConfigNaoEncotradaException.java
 │   ├── TipoSeguroInvalidoException.java
 │   └── VeiculoIndisponivelException.java
+│
+├── exportacao/
+│   └── GerarPdf.java
 │
 ├── funcionarios/
 │   ├── Funcionario.java
@@ -68,144 +95,60 @@ src/
 ├── locacoes/
 │   └── Locacao.java
 │
-├── persistencia/
+├── (persistencia/
 │   ├── Arquivos.java
 │   ├── CarroAdapter.java
 │   ├── DadosSistema.java
 │   ├── LocalDateAdapter.java
-│   └── Persistencia.java
+│   └── Persistencia.java) -> RETIRADO
 │
-├── exportacao/
-│   └── GerarPdf.java
 │
 ├── testes/
 │   └── Teste.java
 │
 └── ui/
-    ├── Main.java
-    ├── MenuLogin.java
-    ├── MenuPrincipal.java
-    ├── MenuCliente.java
-    ├── MenuCarro.java
-    ├── MenuLocacao.java
-    ├── MenuFinalizarLocacao.java
-    ├── MenuHistorico.java
-    ├── MenuContrato.java
-    └── MenuRelatorios.java
+    ├── console
+    ├   ├── Main.java
+    ├   ├── MenuLogin.java
+    ├   ├── MenuPrincipal.java
+    ├   ├── MenuCliente.java
+    ├   ├── MenuCarro.java
+    ├   ├── MenuLocacao.java
+    ├   ├── MenuFinalizarLocacao.java
+    ├   ├── MenuHistorico.java
+    ├   ├── MenuContrato.java
+    ├   └── MenuRelatorios.java
+    ├── tableModels
+    ├   ├── CarroTableModel
+    ├   ├── ClienteTableModel
+    ├   └── LocacaoTableModel
+    ├── TelaCarro
+    ├── TelaCliente
+    ├── TelaLocacao
+    ├── TelaPrincipal
 ```
 
 ---
 
-# 🔧 Descrição da Arquitetura
+# 🔧 Descrição das Camadas
 
-O sistema foi desenvolvido utilizando o padrão de organização por camadas, separando as responsabilidades de cada grupo de classes.
+## 🚘 Camada de Modelo / Entidades (`Model`)
+Contém as classes de domínio e todas as regras de negócio da locadora (cálculo polimórfico de tarifas, validação de CPF/e-mail/CNH, cálculo de validade por idade e simulação de devolução):
+- `Carro` (abstrata), `Popular`, `Sedan`, `Suv` e `Marca`
+- `Cliente` e `Cnh`
+- `Funcionario` e `Login`
+- `Locacao` e `Contrato`
 
-## 🚘 Camada de Entidades
+## 🗄️ Camada de Persistência (`conexaoBD` & `DAO`)
+- **`GestorDeConexao.java`:** Implementa o padrão *Singleton* para gerenciar a conexão JDBC com o MariaDB/MySQL a partir das credenciais externas.
+- **Classes `DAO`:** Estendem a classe genérica `DAO<E>` e gerenciam o mapeamento objeto-relacional, `JOIN`s, `TableModel`s e transações de atualização simultânea entre `Locacao` e `Carro`.
 
-Responsável pela representação dos objetos principais do sistema.
+## 🖥️ Camada de Visão (`ui` - Swing GUI & Console)
+- **Interface Gráfica (Swing):** Utiliza `JDesktopPane` e `JInternalFrame` com `CardLayout` para alternar entre Menu, Cadastro/Edição e Listagem (`JTable`) dentro da mesma janela, validando campos e exibindo alertas via `JOptionPane`.
+- **Interface de Terminal (Legado):** Mantida no pacote `ui` para execução alternativa via linha de comando.
 
-Exemplos:
-
-- `Carro`
-- `Marca`
-- `Cliente`
-- `CNH`
-- `Funcionario`
-- `Login`
-- `Locacao`
-- `Contrato`
-
-Essas classes possuem atributos e métodos de validação.
-
----
-
-## 📄 Camada de Documentos
-
-Responsável pela criação dos documentos gerados pelo sistema.
-
-Possui:
-
-- Contratos de locação;
-- Relatórios financeiros;
-- Relatórios da frota;
-- Relatórios de locações.
-
-A interface `Impressao` define o método:
-
-```java
-gerarConteudo()
-```
-
-permitindo que diferentes documentos sejam convertidos em PDF.
-
----
-
-## 💾 Camada de Persistência
-
-Responsável pelo armazenamento e carregamento dos dados.
-
-A classe:
-
-```
-Persistencia.java
-```
-
-utiliza a biblioteca Gson para transformar os objetos Java em JSON e realizar a recuperação dos dados posteriormente.
-
-Os dados são armazenados em:
-
-```
-dados/dadosSistema.json
-```
-
----
-
-## 📑 Camada de Exportação
-
-Responsável pela geração dos arquivos PDF.
-
-A classe:
-
-```
-GerarPdf.java
-```
-
-utiliza a biblioteca PDFBox para criar:
-
-- Contratos;
-- Relatórios financeiros;
-- Relatórios da frota;
-- Relatórios de locações.
-
----
-
-## 🖥️ Interface de Usuário
-
-O sistema possui uma interface baseada em terminal.
-
-O fluxo principal é:
-
-```
-Login Funcionário
-        |
-        ↓
-Menu Principal
-        |
-        ├── Cadastro Cliente
-        |
-        ├── Cadastro Carro
-        |
-        ├── Cadastro Locação
-        |
-        ├── Finalizar Locacao
-        |
-        ├── Contratos
-        |
-        ├── Histórico de Locacoes
-        |
-        └── Relatórios
-
-```
+## 📑 Camada de Documentos e Exportação
+Utiliza a interface `Impressao` e a biblioteca **Apache PDFBox** (`GerarPdf.java`) para gerar contratos e relatórios em PDF.
 
 ---
 
@@ -221,53 +164,150 @@ Diagrama da geração de documentos:
 
 ---
 
-# ▶️ Como Executar o Projeto
+# 🛢️ Configuração do Banco de Dados
 
-## Pré-requisitos
+## 1. Criação do Banco e Tabelas (SQL)
+Execute o script abaixo no seu servidor **MariaDB** ou **MySQL** antes de iniciar a aplicação:
 
-Necessário possuir instalado:
+```sql
+-- MARCA
+CREATE TABLE MARCA(
+	id_marca int auto_increment primary key,
+    nome varchar(100) not null unique
+);
 
-- Java JDK 17 ou superior;
-- IDE compatível com Java (Eclipse, IntelliJ IDEA ou VS Code).
+-- CARRO
+CREATE TABLE Carro (
+    id_carro INT AUTO_INCREMENT PRIMARY KEY,
+    placa VARCHAR(10) NOT NULL UNIQUE,
+    id_marca INT NOT NULL,
+    modelo VARCHAR(60) NOT NULL,
+    ano INT NOT NULL,
+    cor VARCHAR(30) NOT NULL,
+    quilometragem INT NOT NULL DEFAULT 0,
+    disponivel BOOLEAN NOT NULL DEFAULT TRUE,
+    cidade_atual VARCHAR(60) NOT NULL,
+    ultima_manutencao DATE NOT NULL,
+    ultima_revisao INT NOT NULL,
+    precisa_revisao BOOLEAN NOT NULL DEFAULT FALSE,
+    tipo ENUM('POPULAR','SEDAN','SUV') NOT NULL,
+    CONSTRAINT fk_carro_marca FOREIGN KEY(id_marca) REFERENCES Marca(id_marca) ON UPDATE CASCADE ON DELETE RESTRICT
+);
 
-Bibliotecas utilizadas:
+-- CLIENTE
+CREATE TABLE Cliente (
+    id_cliente INT AUTO_INCREMENT PRIMARY KEY,
+    nome VARCHAR(100) NOT NULL,
+    cpf VARCHAR(14) NOT NULL UNIQUE,
+    telefone VARCHAR(20),
+    email VARCHAR(100),
+    endereco VARCHAR(150),
+    idade INT NOT NULL
+);
 
-- Gson;
-- Apache PDFBox.
+-- CNH
+CREATE TABLE CNH (
+    id_cliente INT PRIMARY KEY,
+    registro VARCHAR(30) NOT NULL UNIQUE,
+    categoria VARCHAR(5) NOT NULL,
+    data_primeira_habilitacao DATE NOT NULL,
+    data_ultima_renovacao DATE NOT NULL,
+    validade DATE NOT NULL,
+    CONSTRAINT fk_cnh_cliente FOREIGN KEY(id_cliente) REFERENCES Cliente(id_cliente) ON UPDATE CASCADE ON DELETE CASCADE
+);
+ALTER TABLE CNH MODIFY data_ultima_renovacao DATE NULL;
 
-Os arquivos `.jar` encontram-se na pasta:
 
+-- FUNCIONARIO
+CREATE TABLE Funcionario (
+    id_funcionario INT AUTO_INCREMENT PRIMARY KEY,
+    nome VARCHAR(100) NOT NULL,
+    cpf VARCHAR(14) UNIQUE NOT NULL,
+    telefone VARCHAR(20),
+    usuario INT UNIQUE NOT NULL,
+    senha INT NOT NULL
+);
+
+-- LOCACAO
+CREATE TABLE Locacao (
+    id_locacao INT AUTO_INCREMENT PRIMARY KEY,
+    id_cliente INT NOT NULL,
+    id_carro INT NOT NULL,
+    id_funcionario INT NOT NULL,
+    data_retirada DATE NOT NULL,
+    data_prevista DATE NOT NULL,
+    data_devolucao DATE,
+    km_retirada INT NOT NULL,
+    km_devolucao INT,
+    status ENUM('EM_VIGOR', 'FINALIZADA', 'CANCELADA') NOT NULL,
+    seguro ENUM('BASICO', 'INTERMEDIARIO', 'PREMIUM') NOT NULL,
+    valor_total DECIMAL(10,2) DEFAULT 0,
+    adicional_atraso BOOLEAN DEFAULT FALSE,
+    CONSTRAINT fk_locacao_cliente FOREIGN KEY(id_cliente) REFERENCES Cliente(id_cliente)ON UPDATE CASCADE ON DELETE RESTRICT,
+    CONSTRAINT fk_locacao_carro FOREIGN KEY(id_carro) REFERENCES Carro(id_carro) ON UPDATE CASCADE ON DELETE RESTRICT,
+    CONSTRAINT fk_locacao_funcionario FOREIGN KEY(id_funcionario) REFERENCES Funcionario(id_funcionario) ON UPDATE CASCADE ON DELETE RESTRICT
+);
+
+-- CONTRATO
+CREATE TABLE Contrato (
+    id_contrato INT AUTO_INCREMENT PRIMARY KEY,
+    id_locacao INT NOT NULL UNIQUE,
+    data_emissao DATE NOT NULL,
+    termos TEXT NOT NULL,
+    assinado BOOLEAN NOT NULL,
+    CONSTRAINT fk_contrato_locacao FOREIGN KEY(id_locacao) REFERENCES Locacao(id_locacao) ON UPDATE CASCADE ON DELETE CASCADE
+);
 ```
-lib/
+
+## 2. Arquivo de Configuração (`configs.txt`)
+Certifique-se de que o arquivo `configs.txt` na raiz do projeto contenha 4 linhas na seguinte ordem (driver, URL, usuário e senha do banco):
+
+```text
+org.mariadb.jdbc.Driver
+jdbc:mariadb://localhost:3306/sobomba?sslMode=disable
+seu_usuario
+sua_senha
 ```
 
 ---
 
-# Compilação
+# ▶️ Como Executar o Projeto
 
-Caso utilize terminal:
+## Pré-requisitos
+- **Java JDK 17** ou superior;
+- Servidor **MariaDB** ou **MySQL** ativo;
+- IDE compatível com Java (IntelliJ IDEA, Eclipse ou VS Code).
 
-Entre na pasta do projeto:
+## Bibliotecas utilizadas (pasta `lib/`)
+- **MariaDB Connector/J** (`mariadb-java-client`) — Conexão JDBC;
+- **MigLayout** (`miglayout-swing`) — Gerenciamento de layout das telas;
+- **Apache PDFBox** — Geração de contratos e relatórios em PDF;
+- **Gson** — Suporte à versão legada em JSON.
 
+## Compilação e Execução via Terminal
+
+1. Acesse a pasta raiz do projeto:
 ```bash
 cd Locadora
 ```
 
-Compile os arquivos:
-
+2. Compile todos os arquivos incluindo as bibliotecas da pasta `lib/`:
 ```bash
 javac -cp "lib/*" -d bin src/**/*.java
 ```
 
----
+3. Execute a aplicação:
+- **Para iniciar a Interface Gráfica (Swing - Versão Atual):**
+```bash
+java -cp "bin;lib/*" ui.TelaPrincipal
+```
 
-# Execução
-
-Execute a classe principal:
-
+- **Para iniciar a Interface de Console (Versão Legada):**
 ```bash
 java -cp "bin;lib/*" ui.Main
 ```
+
+> **Nota de Primeira Execução:** Caso o banco esteja vazio, a rotina inicial cria automaticamente as marcas padrão e um funcionário administrador (`Usuário: 12345` | `Senha: 12345678`).
 
 ---
 
@@ -416,24 +456,16 @@ Resultado:
 
 # 📚 Tecnologias Utilizadas
 
-- Java;
-- Programação Orientada a Objetos;
-- Gson;
-- Apache PDFBox;
-- JSON;
-- Git/GitHub.
+-  Linguagem: Java (JDK 17+)
+-  Interface Gráfica: Java Swing (JFrame, JInternalFrame, CardLayout, JTable) & MigLayout
+-  Banco de Dados: MariaDB / MySQL & JDBC
+-  Padrões de Projeto: DAO (Data Access Object), Singleton e MVC / Camadas
+-  Documentação & Exportação: Apache PDFBox & Gson
+-  Versionamento: Git / GitHub
+
 
 ---
 
 # 👩‍💻 Considerações Finais
 
-O projeto permitiu aplicar conceitos de orientação a objetos, como:
-
-- Encapsulamento;
-- Herança;
-- Polimorfismo;
-- Abstração;
-- Interfaces;
-- Tratamento de exceções.
-
-Além disso, foram aplicados conceitos de persistência de dados, geração de documentos e organização de software utilizando separação de responsabilidades.
+A evolução do projeto consolidou a aplicação prática de Programação Orientada a Objetos (encapsulamento, herança, polimorfismo, abstração e interfaces) integrada à engenharia de software moderna, com persistência relacional, controle de integridade transacional, interface gráfica intuitiva e rigoroso desacoplamento entre camadas.

@@ -23,7 +23,7 @@ public class Sedan extends Carro{
     }
     @Override 
     public void setTipo(){
-        this.setTipo("Sedan");;
+        this.setTipo("SEDAN");;
     }
     @Override 
     public double calcularDiaria(int dias){

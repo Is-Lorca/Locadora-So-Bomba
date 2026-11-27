@@ -22,7 +22,7 @@ public class Popular extends Carro{
     }
     @Override 
     public void setTipo(){
-        this.setTipo("Popular");;
+        this.setTipo("POPULAR");;
     }
     
     // Importante pontuar as regras de negocio aqui:

@@ -2,10 +2,13 @@ package documentos;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.LinkedList;
+
 import locacoes.Locacao;
 
 public class RelatorioFinanceiro extends Relatorio{
     private ArrayList<Locacao> locacoes;
+    private LinkedList<Locacao> locacao;
     private String periodo;
 
     public RelatorioFinanceiro(String data, ArrayList<Locacao> locacoes, String ano){
@@ -20,7 +23,15 @@ public class RelatorioFinanceiro extends Relatorio{
         this.setPeriodo(ano);
         this.setLocacoes(locacoes);
     }
-    // adicionar setters e getters 
+
+    public RelatorioFinanceiro(LocalDate now, LinkedList<Locacao> locacao, String s) {
+        super(now);
+        this.setTitulo();
+        this.setPeriodo(s);
+        this.setLocacoesL(locacao);
+    }
+
+    // adicionar setters e getters
     @Override 
     public void setTitulo(){
         super.setTitulo("Relatório Financeiro");
@@ -30,6 +41,9 @@ public class RelatorioFinanceiro extends Relatorio{
     }
     public void setLocacoes(ArrayList<Locacao> locacoes){
         this.locacoes = locacoes;
+    }
+    public void setLocacoesL(LinkedList<Locacao> locacao){
+        this.locacao = locacao;
     }
    
     public String getPeriodo(){

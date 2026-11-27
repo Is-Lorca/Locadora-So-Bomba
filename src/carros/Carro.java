@@ -1,5 +1,6 @@
 package carros;
 
+import DAO.DAOMarca;
 import exceptions.TipoSeguroInvalidoException;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
@@ -7,7 +8,7 @@ import java.time.format.DateTimeFormatter;
 public abstract class Carro {
     private int idCarro;
     private String placa;
-    private transient Marca marca;
+    private Marca marca;
     private int idMarca;
     private String modelo;
     private int ano;
@@ -84,6 +85,10 @@ public abstract class Carro {
             this.ultimManutencao = null;
         }
     }
+    public void setUltManutencao(LocalDate ultManut) {
+        this.ultimManutencao = ultManut;
+    }
+
     public void setUltRevisao(int ultRevis){
         this.ultimRevisao = ultRevis;
     }
@@ -180,7 +185,6 @@ public abstract class Carro {
     }
 
     public void registrarQuilometragem(int quilom){
-        // Temos que colocar aqui o calculo da necessidade de revisão (para facilitar)
         if (quilom < getQuilom() || quilom == getQuilom()){
             System.out.print("Valor de atualização invalido");
         }

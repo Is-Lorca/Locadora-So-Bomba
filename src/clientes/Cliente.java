@@ -97,7 +97,7 @@ public class Cliente {
         if(idade <= 49){
             cnh.setValidade(10);
         }
-        else if(idade >= 50 || idade <= 69){
+        else if(idade >= 50 && idade <= 69){
             cnh.setValidade(5);
         }
         else{

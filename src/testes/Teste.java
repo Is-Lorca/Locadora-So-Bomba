@@ -18,9 +18,6 @@ import exceptions.VeiculoIndisponivelException;
 import funcionarios.Funcionario;
 import funcionarios.Login;
 import locacoes.Locacao;
-import persistencia.DadosSistema;
-import persistencia.LocalDateAdapter;
-import persistencia.Persistencia;
 
 public class Teste {
     public static void main(String[] args) throws TipoSeguroInvalidoException, CNHVencidaException, VeiculoIndisponivelException{
